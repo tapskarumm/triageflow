@@ -125,6 +125,42 @@ The unsorted list remains advantageous for inexpensive
 insertions, but repeated patient removal becomes increasingly
 expensive as the queue grows.
 
+
+
+## Application Screenshots
+
+### Patient Management Dashboard
+
+![Patient Management Dashboard](./screenshots/dashboard.png)
+
+The interactive dashboard allows users to register patients, assign urgency levels, and process patients according to priority.
+
+### Algorithm Visualizer
+
+![Algorithm Visualizer](./screenshots/heap-visualizer.png)
+
+The visualizer demonstrates how both algorithms store identical patients while maintaining the same prioritization rules.
+
+## Performance Visualizations
+
+### Total Execution Time
+
+![Total Execution Time](./screenshots/total-execution-time.png)
+
+The binary max-heap demonstrates substantially better scalability as the patient population increases.
+
+### Insertion and Removal Performance
+
+![Insertion and Removal](./screenshots/insertion-removal-time.png)
+
+The unsorted list provides inexpensive insertion, while the binary max-heap provides significantly faster removal.
+
+### Algorithm Speedup
+
+![Algorithm Speedup](./screenshots/speedup.png)
+
+At 10,000 patients, the binary max-heap achieves a 141.17x speedup and a 99.29% reduction in total execution time compared to the unsorted list.
+
 ## Installation
 
 Clone the repository:
@@ -191,12 +227,19 @@ python benchmark.py
 
 Experimental results are automatically saved to results.csv.
 
+
 ## Project Structure
 
 ```text
 triageflow/
 ├── .streamlit/
 │   └── config.toml
+├── screenshots/
+│   ├── dashboard.png
+│   ├── heap-visualizer.png
+│   ├── insertion-removal-time.png
+│   ├── speedup.png
+│   └── total-execution-time.png
 ├── algorithms.py
 ├── app.py
 ├── benchmark.py
@@ -206,6 +249,7 @@ triageflow/
 ├── .gitignore
 └── README.md
 ```
+
 
 ## Limitations
 
