@@ -1,200 +1,126 @@
-
 # TriageFlow
 
 ### Emergency Department Patient Prioritization Simulator
 
-TriageFlow is an interactive educational application that explores
-the efficiency of priority queue algorithms through a simulated
-hospital emergency department.
-
-The project compares an unsorted list with a manually implemented
-binary max-heap to determine how different data structures affect
-patient prioritization and computational performance.
+TriageFlow is an interactive educational application comparing an unsorted-list priority queue and a manually implemented binary max-heap through simulated hospital patient prioritization.
 
 Developed for CSCI 311: Algorithms Analysis at Stetson University.
 
+## Research Question
+
+How does a heap-based priority queue compare with an unsorted-list priority queue for inserting and retrieving hospital patients as the number of patient records increases?
+
 ## Key Results
 
-- 141.17x speedup using the binary max-heap at 10,000 patients.
-- 99.29% reduction in total execution time at 10,000 patients.
-- All eight automated correctness tests passed.
-- Both algorithms produce identical patient processing orders
-  in the tested scenarios.
+- 300 advanced algorithm trials across 60 configurations.
+- 16 automated test methods passed.
+- All 300 recorded benchmark correctness checks passed.
+- 144.43x heap speedup at 10,000 patients in the advanced random scenario.
+- 49,995,000 list comparisons versus 234,503 heap comparisons in that scenario (99.53% fewer comparisons).
+- Exact agreement between measured and theoretical list removal comparison counts.
 
-## Features
+## Application Features
 
-### Patient Management
-- Register simulated patients.
-- Assign urgency levels from 1 to 5.
-- Automatically identify the highest-priority patient.
-- Process patients according to urgency and arrival order.
-- Monitor waiting patients and processed patient history.
-- Generate random patients and predefined demonstration scenarios.
-
-### Algorithm Visualizer
-- Interactive visualization of the binary max-heap.
-- Display the internal heap array and unsorted list.
-- Real-time verification of the heap invariant.
-- Compare patient selection across both implementations.
-
-### Performance Lab
-- Visualize measured execution times.
-- Compare insertion and removal performance.
-- Run live performance benchmarks.
-- Analyze algorithm speedup.
-- Download experimental results as CSV files.
-
-## Technology Stack
-
-- Python
-- Streamlit
-- Pandas
-- Matplotlib
-- Python unittest
-- Git and GitHub
+| Page | Features |
+|---|---|
+| Patient Management | Synthetic patient registration, urgency assignment, processing history, random and demonstration scenarios |
+| Algorithm Visualizer | Actual binary heap structure, internal arrays, algorithm agreement and heap invariant checks |
+| Performance Lab | Original benchmark results, live experiments, insertion/removal charts and CSV download |
+| Advanced Analytics | Scenario and population selectors, runtime, operation counts, peek latency, memory, variability, theoretical growth and raw data downloads |
 
 ## Algorithm Design
 
-Each patient is assigned a priority based on two attributes:
+Each patient has an identifier, simulated name, urgency (1–5) and arrival order. Higher urgency receives priority; earlier arrivals break ties. The priority key is `(urgency, -arrival_order)`.
 
-1. Urgency level: higher values receive higher priority.
-2. Arrival order: earlier arrivals receive priority when
-   urgency levels are equal.
-
-The priority key is represented as:
-
-```python
-(urgency, -arrival_order)
-```
-
-### Unsorted List
-
-Patients are appended to an unsorted list. To identify the
-highest-priority patient, the algorithm performs a linear search
-through the waiting population.
-
-### Binary Max-Heap
-
-Patients are stored in an array-based complete binary tree.
-The heap property ensures that every parent has priority greater
-than or equal to its children.
-
-Insertion uses heapify-up, while removal uses heapify-down
-to maintain the heap property.
-
-The binary max-heap is implemented manually without Python's
-heapq library.
+The unsorted list appends patients and scans the queue to locate the highest priority. The binary max-heap stores patients in an array-based complete binary tree and restores its invariant using iterative heapify-up and heapify-down. The heap is implemented manually without `heapq`.
 
 ## Complexity Analysis
 
 | Operation | Unsorted List | Binary Max-Heap |
 |---|---|---|
-| Insertion | O(1) amortized | O(log n) amortized |
-| Peek | O(n) | O(1) |
-| Removal | O(n) | O(log n) amortized |
-| Full workload | O(n²) | O(n log n) |
-| Total storage | O(n) | O(n) |
+| Insertion | O(1) amortized | O(log n) amortized upper bound |
+| Peek | Θ(n) | Θ(1) |
+| Removal | Θ(n) | O(log n) amortized upper bound |
+| Insert and drain n patients | Θ(n²) | O(n log n) |
+| Total storage | Θ(n) | Θ(n) |
 | Auxiliary space per operation | O(1) | O(1) |
 
-The full workload consists of inserting n patients and
-subsequently removing all n patients.
+Auxiliary space excludes backing-array resizing. The exact number of priority comparisons required to drain an unsorted list is n(n−1)/2.
 
-## Experimental Results
+## Experimental Methodology
 
-Experiments were conducted locally on a MacBook Air using
-synthetically generated patient populations.
+The advanced benchmark evaluates six population sizes (100, 500, 1,000, 2,000, 5,000 and 10,000), five input scenarios, two algorithms and five trials per configuration. Both algorithms receive identical synthetic records within each trial. Seeded generation supports reproducibility, and execution order alternates between trials.
 
-Each population size was evaluated over five trials.
-Both algorithms received identical patient data within each trial.
-Median execution times were recorded in milliseconds.
+| Scenario | Description |
+|---|---|
+| Random | Uniform random urgency from 1 to 5 |
+| Ascending | Increasing urgency |
+| Descending | Decreasing urgency |
+| Identical | All patients have urgency 3 |
+| Critical Burst | Clusters of critical patients among lower-urgency arrivals |
 
-| Patients | Unsorted List (ms) | Max-Heap (ms) | Speedup |
-|---:|---:|---:|---:|
-| 100 | 0.3782 | 0.1288 | 2.94x |
-| 500 | 16.0649 | 0.9861 | 16.29x |
-| 1,000 | 33.8853 | 1.7663 | 19.18x |
-| 2,000 | 138.7390 | 4.1130 | 33.73x |
-| 5,000 | 874.6413 | 11.5122 | 75.98x |
-| 10,000 | 3514.3525 | 24.8952 | 141.17x |
+Runtime is measured using the original implementations. Separate instrumented implementations count priority comparisons, swaps, reference shifts and heapify iterations. Peek latency averages 100 requests per trial. Memory is measured separately using tracemalloc during queue construction, excluding preallocated patient objects. Total runtime excludes peek. Results include medians, minimums, maximums and sample standard deviations.
 
-The experimental results support the theoretical complexity
-analysis. As the patient population increases, the binary
-max-heap demonstrates substantially better scalability.
+## Advanced Experimental Results
 
-The unsorted list remains advantageous for inexpensive
-insertions, but repeated patient removal becomes increasingly
-expensive as the queue grows.
+Median insertion-plus-removal runtime at 10,000 patients, measured locally on a MacBook Air:
 
+| Scenario | List (ms) | Heap (ms) | Speedup |
+|---|---:|---:|---:|
+| Random | 3562.66 | 24.67 | 144.43x |
+| Ascending | 3457.50 | 25.60 | 135.05x |
+| Descending | 3438.64 | 23.49 | 146.41x |
+| Identical | 3461.55 | 23.57 | 146.87x |
+| Critical Burst | 3513.58 | 24.49 | 143.47x |
 
+The list performs exactly 49,995,000 priority comparisons when draining 10,000 patients, regardless of the tested distribution. The heap performs substantially fewer comparisons. Both queues exhibit linear storage requirements. The list remains attractive for inexpensive insertion, while the heap scales better for repeated priority retrieval and removal.
 
-## Application Screenshots
+The original benchmark is retained separately in `results.csv`; it recorded a 141.17x speedup at 10,000 patients. Timing differences between runs are expected.
 
-### Patient Management Dashboard
+## Screenshots
 
-![Patient Management Dashboard](./screenshots/dashboard.png)
-
-The interactive dashboard allows users to register patients, assign urgency levels, and process patients according to priority.
+### Patient Management
+![Patient Management](screenshots/dashboard.png)
 
 ### Algorithm Visualizer
+![Heap Visualizer](screenshots/heap-visualizer.png)
 
-![Algorithm Visualizer](./screenshots/heap-visualizer.png)
+### Original Performance Lab
+![Total Runtime](screenshots/total-execution-time.png)
+![Insertion and Removal](screenshots/insertion-removal-time.png)
+![Speedup](screenshots/speedup.png)
 
-The visualizer demonstrates how both algorithms store identical patients while maintaining the same prioritization rules.
+### Advanced Runtime
+![Advanced Runtime](screenshots/advanced-runtime.png)
 
-## Performance Visualizations
+### Operation Counts
+![Operation Counts](screenshots/operation-counts.png)
 
-### Total Execution Time
+### Peek Performance
+![Peek Performance](screenshots/peek-performance.png)
 
-![Total Execution Time](./screenshots/total-execution-time.png)
+### Memory Analysis
+![Memory Analysis](screenshots/memory-analysis.png)
 
-The binary max-heap demonstrates substantially better scalability as the patient population increases.
+### Runtime Variability
+![Runtime Variability](screenshots/runtime-variability.png)
 
-### Insertion and Removal Performance
-
-![Insertion and Removal](./screenshots/insertion-removal-time.png)
-
-The unsorted list provides inexpensive insertion, while the binary max-heap provides significantly faster removal.
-
-### Algorithm Speedup
-
-![Algorithm Speedup](./screenshots/speedup.png)
-
-At 10,000 patients, the binary max-heap achieves a 141.17x speedup and a 99.29% reduction in total execution time compared to the unsorted list.
+### Theory vs Experiment
+![Theory Validation](screenshots/theory-validation.png)
 
 ## Installation
-
-Clone the repository:
 
 ```bash
 git clone https://github.com/tapskarumm/triageflow.git
 cd triageflow
-```
-
-Create a virtual environment:
-
-```bash
 python3 -m venv .venv
-```
-
-Activate the virtual environment on macOS or Linux:
-
-```bash
 source .venv/bin/activate
-```
-
-On Windows:
-
-```bash
-.venv\Scripts\activate
-```
-
-Install the dependencies:
-
-```bash
 python -m pip install -r requirements.txt
 ```
 
-## Running the Application
+On Windows, activate the environment with `.venv\Scripts\activate` instead.
+
+## Run the Application
 
 ```bash
 python -m streamlit run app.py
@@ -202,84 +128,71 @@ python -m streamlit run app.py
 
 Open http://localhost:8501 in your browser.
 
-## Running Correctness Tests
+## Run Correctness Tests
 
 ```bash
-python -m unittest test_algorithms -v
+python -m unittest discover -v
 ```
 
-The test suite evaluates:
+The 16 test methods cover empty and single-patient queues, priority selection, FIFO ties, non-destructive peek, critical arrivals, random populations, all five distributions, interleaved operations, heap invariants, exact comparison counts and counter reset.
 
-- Empty queues
-- Single-patient queues
-- Highest-priority selection
-- Equal-priority tie-breaking
-- Non-destructive peek operations
-- Dynamic arrival of critical patients
-- Random populations of 1,000 patients
-- Preservation of the heap invariant
-
-## Running Performance Experiments
+## Reproduce Experiments
 
 ```bash
 python benchmark.py
+python advanced_benchmark.py
 ```
 
-Experimental results are automatically saved to results.csv.
+The advanced benchmark may take several minutes or longer. Running the benchmarks regenerates their CSV outputs.
 
+| File | Contents |
+|---|---|
+| `results.csv` | Original benchmark summary |
+| `advanced_results.csv` | 60 advanced configuration summaries |
+| `advanced_raw_results.csv` | 300 individual algorithm trials |
 
 ## Project Structure
 
 ```text
 triageflow/
-├── .streamlit/
-│   └── config.toml
+├── .streamlit/config.toml
 ├── screenshots/
-│   ├── dashboard.png
-│   ├── heap-visualizer.png
-│   ├── insertion-removal-time.png
-│   ├── speedup.png
-│   └── total-execution-time.png
 ├── algorithms.py
+├── instrumented_algorithms.py
 ├── app.py
+├── advanced_dashboard.py
 ├── benchmark.py
+├── advanced_benchmark.py
 ├── test_algorithms.py
-├── requirements.txt
+├── test_advanced_algorithms.py
 ├── results.csv
+├── advanced_results.csv
+├── advanced_raw_results.csv
+├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
 
+## Technology Stack
 
-## Limitations
+Python, Streamlit, Pandas, Matplotlib, unittest, tracemalloc, Git and GitHub.
 
-- Patient data is entirely synthetic.
-- Urgency levels are manually assigned.
-- The simulation does not model clinical diagnoses.
-- Continuous high-priority arrivals may cause starvation
-  of lower-priority patients.
-- Execution times depend on hardware and system workload.
-- Patient records are stored temporarily in session memory.
+## Limitations and Future Work
 
-## Future Improvements
-
-- Dynamic patient priority updates.
-- Priority aging to reduce starvation.
-- Persistent database integration.
-- Multiple treatment stations.
-- Additional priority queue implementations.
-- More extensive workload and memory analysis.
+- Synthetic records and manually assigned urgency do not model real clinical decisions.
+- Sustained high-priority arrivals may cause starvation; priority aging could address this.
+- Timings depend on hardware, interpreter and system workload; very small peek timings are sensitive to measurement overhead.
+- Memory measurements describe additional traced Python allocations during construction, not total application memory.
+- Five trials provide descriptive variability, not confidence intervals.
+- The benchmark uses batch insertion and removal rather than a realistic continuous arrival workload.
+- Future extensions include dynamic priority updates, persistent storage, multiple treatment stations and a five-bucket FIFO priority queue for the fixed urgency range.
 
 ## Disclaimer
 
-TriageFlow is an educational algorithm analysis project.
-It is not a clinical decision-making system and must not
-be used for real-world medical triage.
+TriageFlow is an educational algorithm analysis simulation, not a clinical decision-making system. It must not be used for real-world medical triage.
 
 ## Author
 
-Tapiwa Karumekayi
-
-Computer Science | Stetson University
+Tapiwa Karumekayi — Computer Science, Stetson University
 
 CSCI 311: Algorithms Analysis | Fall 2026
