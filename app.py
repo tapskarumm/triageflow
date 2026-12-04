@@ -13,6 +13,7 @@ from algorithms import (
 )
 
 from benchmark import run_benchmark
+from advanced_dashboard import render_advanced_dashboard
 
 
 # Application configuration
@@ -248,7 +249,8 @@ page = st.sidebar.radio(
     [
         "Patient Management",
         "Algorithm Visualizer",
-        "Performance Lab"
+        "Performance Lab",
+        "Advanced Analytics"
     ]
 )
 
@@ -796,6 +798,13 @@ elif page == "Performance Lab":
         hide_index=True,
         use_container_width=True
     )
+
+
+# PAGE 4: ADVANCED ANALYTICS
+
+elif page == "Advanced Analytics":
+
+    render_advanced_dashboard()
 
 
 st.divider()
